@@ -441,3 +441,20 @@ body{background:radial-gradient(circle at 5% 5%,rgba(255,190,218,.34),transparen
 #lista .dato small{font-size:7px!important}
 #lista .dato strong{font-size:9px!important}
 }
+
+/* Renovación integral: módulos de operación */
+#lista .botones{display:none!important}
+body.modo-trabajo-rapido #lista .botones{display:grid!important}
+.form-modulo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:14px;background:#fbf8ff;border:1px solid #eadcff;border-radius:16px;margin-bottom:16px}
+.form-modulo label{display:grid;gap:6px;font-weight:800;color:#68439a;font-size:13px}
+.form-modulo input,.form-modulo select,.form-modulo textarea,.catalogo-controles input{width:100%;border:1px solid #dcc8f5;border-radius:11px;padding:10px;background:white;color:#453052;font:inherit}
+.form-modulo button{align-self:end;border:0;border-radius:12px;padding:12px 16px;background:#8e44ad;color:white;font-weight:900;cursor:pointer}
+.ayuda{display:block;color:#765e88;font-size:12px;line-height:1.5;margin:12px 2px}
+.bloque-duplicado{border:1px solid #eadcff;border-radius:15px;padding:10px;margin:10px 0;background:#fffafd}
+.catalogo-controles{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.catalogo-controles input{flex:1;min-width:170px}
+.catalogo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.catalogo-producto{display:flex;flex-direction:column;gap:5px;border:1px solid #eadcff;border-radius:13px;padding:12px;background:white;break-inside:avoid}
+.catalogo-producto strong{color:#68439a}.catalogo-producto b{color:#8e44ad;font-size:18px}.catalogo-producto small{color:#806d8b}
+@media print{body *{visibility:hidden!important}#panelExtraModal,#panelExtraModal *{visibility:visible!important}#panelExtraModal{position:absolute!important;inset:0!important;background:white!important;display:block!important}#panelExtraModal .modal-header button,.catalogo-controles{display:none!important}#panelExtraModal .modal-card{box-shadow:none!important;width:100%!important;max-width:none!important}.catalogo-grid{grid-template-columns:repeat(4,1fr)}}
+body.modo-trabajo-rapido #lista .botones .btn-editar,body.modo-trabajo-rapido #lista .botones .btn-eliminar{display:none!important}
+.catalogo-producto img{width:100%;height:125px;object-fit:contain;border-radius:9px;background:#faf7ff}.catalogo-sin-foto{height:125px;display:grid;place-items:center;background:#faf7ff;border-radius:9px;font-size:38px}
