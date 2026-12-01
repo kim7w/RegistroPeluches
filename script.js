@@ -2193,6 +2193,28 @@ document
             )
     );
 
+// Los contadores del resumen son accesos directos a sus listas.
+function activarFiltroResumen(filtro) {
+    filtroActivo = filtro;
+    if (buscar) buscar.value = "";
+    document.querySelectorAll(".filtro").forEach(b => {
+        b.classList.toggle("activo", b.dataset.filtro === filtro);
+    });
+    actualizarInterfazBusqueda();
+    document.getElementById("seccionPeluches")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.querySelectorAll("[data-resumen-filtro]").forEach(card => {
+    const activar = () => activarFiltroResumen(card.dataset.resumenFiltro);
+    card.addEventListener("click", activar);
+    card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activar();
+        }
+    });
+});
+
 function cambiarFotoTarjeta(
     evento,
     id,
