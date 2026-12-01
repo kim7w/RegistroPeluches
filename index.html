@@ -65,25 +65,25 @@
     </header>
 
     <section class="resumen" id="seccionResumen" aria-label="Resumen del inventario">
-        <div class="estadistica">
+        <div class="estadistica acceso-resumen" data-resumen-filtro="todos" role="button" tabindex="0" aria-label="Ver todos los peluches">
             <span class="estadistica-icono">🧸</span>
-            <div><strong id="totalPeluche">0</strong><small>Peluches</small></div>
+            <div><strong id="totalPeluche">0</strong><small>Total de peluches · Ver inventario</small></div>
         </div>
         <div class="estadistica">
             <span class="estadistica-icono">📦</span>
             <div><strong id="totalUnidades">0</strong><small>Unidades</small></div>
         </div>
-        <div class="estadistica">
+        <div class="estadistica acceso-resumen disponible" data-resumen-filtro="disponible" role="button" tabindex="0" aria-label="Ver peluches disponibles">
             <span class="estadistica-icono">✨</span>
-            <div><strong id="totalDisponibles">0</strong><small>Disponibles</small></div>
+            <div><strong id="totalDisponibles">0</strong><small>Disponibles · Ver lista</small></div>
         </div>
-        <div class="estadistica">
+        <div class="estadistica acceso-resumen agotada" data-resumen-filtro="agotado" role="button" tabindex="0" aria-label="Ver peluches agotados">
             <span class="estadistica-icono">🏷️</span>
-            <div><strong id="totalAgotados">0</strong><small>Agotados</small></div>
+            <div><strong id="totalAgotados">0</strong><small>Agotados · Ver lista</small></div>
         </div>
-        <div class="estadistica alerta" id="tarjetaBajo">
+        <div class="estadistica alerta acceso-resumen" id="tarjetaBajo" data-resumen-filtro="bajo" role="button" tabindex="0" aria-label="Ver peluches con inventario bajo">
             <span class="estadistica-icono">⚠️</span>
-            <div><strong id="totalBajo">0</strong><small>Inventario bajo</small></div>
+            <div><strong id="totalBajo">0</strong><small>Inventario bajo · Ver lista</small></div>
         </div>
     </section>
 
