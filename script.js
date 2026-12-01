@@ -1351,7 +1351,8 @@ async function actualizarCantidad(
     id,
     tipo,
     destino,
-    cantidadMovimiento
+    cantidadMovimiento,
+    motivo = ""
 ) {
     const p = peluches.find(
         x => x.id === id
@@ -1416,6 +1417,7 @@ async function actualizarCantidad(
         tipo,
         destino,
         cantidad,
+        motivo: tipo === "salida" ? (motivo || "Otro motivo") : "",
         antesLocal,
         antesBodega,
         despuesLocal: local,
@@ -1534,6 +1536,9 @@ function abrirMovimiento(id, tipo) {
                 : "Origen ";
     }
 
+    const motivoLabel = document.getElementById("movimientoMotivoLabel");
+    if (motivoLabel) motivoLabel.hidden = tipo !== "salida";
+
     const modal =
         document.getElementById(
             "movimientoModal"
@@ -1619,11 +1624,13 @@ document
             }
 
             try {
+                const motivo = document.getElementById("movimientoMotivo")?.value || "";
                 await actualizarCantidad(
                     movimientoId,
                     movimientoTipo,
                     destino,
-                    cantidad
+                    cantidad,
+                    motivo
                 );
 
                 cerrarMovimiento();
@@ -2901,6 +2908,11 @@ document.querySelectorAll("[data-menu-action]").forEach(boton => {
         if (accion === "nuevoIngreso") { cerrarMenuPrincipal(); abrirNuevoIngreso(); return; }
         if (accion === "escanear") { cerrarMenuPrincipal(); document.getElementById("btnEscanear")?.click(); return; }
         if (accion === "foto") { cerrarMenuPrincipal(); document.getElementById("btnBuscarFoto")?.click(); return; }
+        if (["prediccion","conteo","solicitudes","catalogo","categorias","duplicados"].includes(accion)) {
+            cerrarMenuPrincipal();
+            abrirModuloNuevo(accion);
+            return;
+        }
         if (accion === "ultimos" || accion === "estadisticas" || accion === "favoritos" || accion === "ingresos" || accion === "precios" || accion === "resumenHoy" || accion === "busquedas") {
             cerrarMenuPrincipal();
             abrirPanelExtra(accion);
@@ -3002,7 +3014,9 @@ function abrirPanelExtra(tipo){
     } else if(tipo==="resumenHoy"){
         const hoy=fechaHoyLocal(), ingresados=peluches.filter(p=>p.fechaIngreso===hoy), mov=obtenerMovimientosGlobales().filter(m=>String(m.fecha||"").slice(0,10)===hoy);
         title.textContent="📅 Resumen de hoy"; sub.textContent="Actividad del día";
-        cont.innerHTML=`<div class="extra-grid"><div class="extra-stat"><strong>${ingresados.length}</strong><span>Tipos ingresados hoy</span></div><div class="extra-stat"><strong>${ingresados.reduce((s,p)=>s+obtenerCantidad(p),0)}</strong><span>Unidades ingresadas</span></div><div class="extra-stat"><strong>${mov.filter(m=>m.tipo==="entrada").reduce((s,m)=>s+numeroSeguro(m.cantidad),0)}</strong><span>Unidades en entradas</span></div><div class="extra-stat"><strong>${mov.filter(m=>m.tipo==="salida").reduce((s,m)=>s+numeroSeguro(m.cantidad),0)}</strong><span>Unidades en salidas</span></div></div>`;
+        const ventasHoy=mov.filter(m=>m.tipo==="salida" && m.motivo==="Venta").reduce((s,m)=>s+numeroSeguro(m.cantidad),0), otrasSalidas=mov.filter(m=>m.tipo==="salida" && m.motivo!=="Venta").reduce((s,m)=>s+numeroSeguro(m.cantidad),0);
+        cont.innerHTML=`<div class="extra-grid"><div class="extra-stat"><strong>${ingresados.length}</strong><span>Tipos ingresados hoy</span></div><div class="extra-stat"><strong>${ingresados.reduce((s,p)=>s+obtenerCantidad(p),0)}</strong><span>Unidades ingresadas</span></div><div class="extra-stat"><strong>${mov.filter(m=>m.tipo==="entrada").reduce((s,m)=>s+numeroSeguro(m.cantidad),0)}</strong><span>Unidades en entradas</span></div><div class="extra-stat"><strong>${ventasHoy}</strong><span>Unidades vendidas</span></div><div class="extra-stat"><strong>${otrasSalidas}</strong><span>Otras salidas (traslados/daños)</span></div></div><p class="ayuda">Solo las salidas marcadas como Venta se cuentan como ventas. Los movimientos anteriores sin motivo no se clasifican automáticamente.</p>`;
+        const ranking=new Map();mov.filter(m=>m.tipo==="salida"&&m.motivo==="Venta").forEach(m=>ranking.set(m.id,(ranking.get(m.id)||0)+numeroSeguro(m.cantidad)));const top=[...ranking.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);if(top.length)cont.innerHTML+=`<h3>🏆 Más vendidos (según ventas registradas)</h3>`+top.map(([id,n],i)=>{const p=peluches.find(x=>x.id===id);return `<div class="extra-item"><b>${i+1}. ${escaparHTML(p?.nombre||"Producto")}</b><span>${n} unidad(es)</span></div>`;}).join("");
     } else if(tipo==="busquedas"){
         title.textContent="🔎 Búsquedas recientes"; sub.textContent="Últimos términos utilizados";
         const arr=obtenerBusquedasRecientes(); cont.innerHTML=arr.length?arr.map(q=>`<button type="button" class="extra-item busqueda-reciente" data-busqueda="${escaparHTML(q)}">🔎 <strong>${escaparHTML(q)}</strong></button>`).join(""):"<div class='extra-item'><strong>No hay búsquedas recientes.</strong></div>";
@@ -3016,6 +3030,69 @@ function abrirPanelExtra(tipo){
 function cerrarPanelExtra(){document.getElementById("panelExtraModal")?.classList.remove("abierto");}
 document.getElementById("cerrarExtra")?.addEventListener("click",cerrarPanelExtra);
 document.getElementById("panelExtraModal")?.addEventListener("click",e=>{if(e.target.id==="panelExtraModal")cerrarPanelExtra();});
+
+
+// ============================================================
+// MÓDULOS DE APOYO DEL INVENTARIO (sin cuentas ni permisos)
+// Los conteos y solicitudes se guardan en colecciones separadas;
+// nunca modifican existencias hasta que el usuario confirma el ajuste.
+// ============================================================
+function fechaBonita(v){ try{return new Date(v).toLocaleDateString("es-GT");}catch(e){return "";} }
+function prediccionPeluche(p){
+    const mov=Array.isArray(p.movimientos)?p.movimientos:[];
+    const desde=Date.now()-30*86400000;
+    const ventas=mov.filter(m=>m.tipo==="salida" && (m.motivo==="Venta" || m.razon==="Venta") && new Date(m.fecha||0).getTime()>=desde).reduce((s,m)=>s+numeroSeguro(m.cantidad),0);
+    const stock=obtenerCantidad(p), minimo=obtenerMinimo(p), diario=ventas/30;
+    const dias=diario>0?Math.floor(stock/diario):null;
+    return {ventas,stock,minimo,diario,dias,urgente:stock<=minimo || (dias!==null && dias<=14)};
+}
+function abrirModuloNuevo(tipo){
+ const modal=document.getElementById("panelExtraModal"),title=document.getElementById("extraTitulo"),sub=document.getElementById("extraSubtitulo"),cont=document.getElementById("extraContenido"); if(!modal||!cont)return;
+ const selectProductos=peluches.slice().sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(p=>`<option value="${escaparHTML(p.id)}">${escaparHTML(p.nombre||"Sin nombre")} · ${escaparHTML(p.codigo||"")}</option>`).join("");
+ if(tipo==="prediccion"){
+  title.textContent="🔮 Predicción de reabastecimiento";sub.textContent="Estimación orientativa según salidas registradas como venta en los últimos 30 días";
+  const arr=peluches.map(p=>({p,d:prediccionPeluche(p)})).sort((a,b)=>(a.d.dias??9999)-(b.d.dias??9999));
+  cont.innerHTML=arr.length ? '<div class="extra-lista">'+arr.map(({p,d})=>'<div class="extra-item" data-extra-id="'+escaparHTML(p.id)+'"><div style="flex:1"><strong>'+escaparHTML(p.nombre||"Sin nombre")+'</strong><small>'+escaparHTML(p.codigo||"")+' · Stock: '+d.stock+' · Mínimo: '+d.minimo+'</small><small>Ventas registradas (30 días): '+d.ventas+' · '+(d.diario?('Agotamiento estimado: '+d.dias+' día(s)'):'Sin ventas registradas suficientes para estimar')+'</small></div><b>'+(d.urgente?'⚠️ Pedir':'✅ Estable')+'</b></div>').join('')+'</div><p class="ayuda">La estimación solo es fiable si las salidas se registran como ventas. No genera pedidos automáticamente.</p>' : '<p>No hay productos registrados.</p>';
+ } else if(tipo==="conteo"){
+  title.textContent="🧮 Conteo físico";sub.textContent="Compara las unidades contadas con el inventario registrado";
+  cont.innerHTML=`<form id="formConteoFisico" class="form-modulo"><label>Producto<select id="conteoProducto" required>${selectProductos}</select></label><label>Ubicación<select id="conteoUbicacion"><option value="local">Local</option><option value="bodega">Bodega</option></select></label><label>Cantidad contada<input id="conteoCantidad" type="number" min="0" step="1" required></label><button class="btn-guardar" type="submit">Comparar y guardar conteo</button></form><div id="resultadoConteo" class="ayuda">El conteo queda guardado como registro. No cambia automáticamente las existencias.</div>`;
+ } else if(tipo==="solicitudes"){
+  title.textContent="📨 Solicitudes de bodega";sub.textContent="Registra lo que se necesita solicitar; no mueve existencias";
+  cont.innerHTML=`<form id="formSolicitudBodega" class="form-modulo"><label>Producto<select id="solProducto" required>${selectProductos}</select></label><label>Cantidad solicitada<input id="solCantidad" type="number" min="1" step="1" value="1" required></label><label>Nota<textarea id="solNota" rows="2" placeholder="Ej. Reponer para exhibición"></textarea></label><button class="btn-guardar" type="submit">Guardar solicitud</button></form><div id="listaSolicitudes" class="ayuda">Cargando solicitudes…</div>`;
+  cargarSolicitudesBodega();
+ } else if(tipo==="catalogo"){
+  title.textContent="🛍️ Catálogo para vendedores";sub.textContent="Vista sencilla para consultar productos, medidas y precios";
+  cont.innerHTML='<div class="catalogo-controles"><input id="filtroCatalogo" type="search" placeholder="Buscar producto…"><button type="button" id="imprimirCatalogo" class="btn-guardar">Imprimir catálogo</button></div><div id="catalogoVendedores" class="catalogo-grid">'+peluches.map(p=>{const f=obtenerFotos(p)[0];const img=f?'<img src="'+escaparHTML(f)+'" alt="'+escaparHTML(p.nombre||"Peluche")+'">':'<div class="catalogo-sin-foto">🧸</div>';return '<article class="catalogo-producto">'+img+'<strong>'+escaparHTML(p.nombre||"Sin nombre")+'</strong><small>'+escaparHTML(p.categoria||"")+' '+escaparHTML(p.coleccion||"")+' · '+escaparHTML(p.varianteTamano||p.medida||p.tamano||"")+' '+escaparHTML(p.color||"")+'</small><b>Q'+numeroSeguro(p.precio).toFixed(2)+'</b><small>'+(obtenerCantidad(p)>0?'Disponible':'Agotado')+'</small></article>';}).join('')+'</div>';
+ } else if(tipo==="categorias"){
+  title.textContent="🗂️ Categorías y variantes";sub.textContent="Clasifica cada producto por categoría, colección, tamaño y color";
+  cont.innerHTML=`<form id="formCategoria" class="form-modulo"><label>Producto<select id="catProducto" required>${selectProductos}</select></label><label>Categoría<input id="catNombre" placeholder="Ej. Personajes, animales…"></label><label>Colección<input id="catColeccion" placeholder="Ej. Navidad, Stitch…"></label><label>Tamaño / medida<input id="catTamano" placeholder="Ej. 25 cm, grande…"></label><label>Color<input id="catColor" placeholder="Ej. Rosado, azul…"></label><button class="btn-guardar" type="submit">Guardar clasificación</button></form><div id="clasificacionActual" class="ayuda"></div>`;
+  cont.querySelector("#catProducto")?.addEventListener("change",mostrarClasificacionActual); mostrarClasificacionActual();
+ } else if(tipo==="duplicados"){
+  title.textContent="🧩 Posibles duplicados";sub.textContent="Solo señala coincidencias; no elimina ni combina registros";
+  const grupos=new Map(); peluches.forEach(p=>{const k=[normalizar(p.codigo||""),normalizar(p.nombre||""),normalizar(p.medida||p.tamano||"")].join("|");if(k.replaceAll("|","").trim()){if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);}});
+  const dup=[...grupos.values()].filter(g=>g.length>1);
+  cont.innerHTML=dup.length?dup.map(g=>`<div class="bloque-duplicado"><strong>Coincidencia de código, nombre y medida (${g.length})</strong>${g.map(p=>`<div class="extra-item" data-extra-id="${escaparHTML(p.id)}"><div style="flex:1"><b>${escaparHTML(p.nombre||"")}</b><small>${escaparHTML(p.codigo||"")} · ${escaparHTML(p.medida||p.tamano||"")} · Local ${obtenerCantidadLocal(p)} · Bodega ${obtenerCantidadBodega(p)} · Q${numeroSeguro(p.precio)}</small></div><span>Ver</span></div>`).join("")}<p class="ayuda">Revisa fotos, fecha, precio y existencias antes de decidir. Los registros se conservan.</p></div>`).join(""):`<div class="extra-item"><strong>✅ No se encontraron coincidencias exactas por código, nombre y medida.</strong></div>`;
+ }
+ cont.querySelectorAll("[data-extra-id]").forEach(el=>el.addEventListener("click",()=>abrirDetalle(el.dataset.extraId)));
+ modal.classList.add("abierto");
+}
+function mostrarClasificacionActual(){const c=document.getElementById("clasificacionActual"),s=document.getElementById("catProducto");if(!c||!s)return;const p=peluches.find(x=>x.id===s.value);c.textContent=p?`Actual: ${p.categoria||"Sin categoría"} · ${p.coleccion||"Sin colección"} · ${p.varianteTamano||p.medida||p.tamano||"Sin tamaño"} · ${p.color||"Sin color"}`:"";}
+async function cargarSolicitudesBodega(){const el=document.getElementById("listaSolicitudes");if(!el)return;try{const snap=await getDocs(collection(db,"solicitudesBodega"));const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.fecha||0)-new Date(a.fecha||0)).slice(0,30);el.innerHTML=docs.length?docs.map(s=>`<div class="extra-item"><div style="flex:1"><b>${escaparHTML(s.nombre||"Producto")}</b><small>${s.cantidad} unidad(es) · ${fechaBonita(s.fecha)} · ${escaparHTML(s.nota||"")}</small></div><span>${escaparHTML(s.estado||"Pendiente")}</span></div>`).join(""):"Aún no hay solicitudes guardadas.";}catch(e){el.textContent="No se pudieron cargar solicitudes. Verifica la conexión con Firebase.";}}
+document.addEventListener("submit",async e=>{
+ if(e.target.id==="formConteoFisico"){
+  e.preventDefault();const id=document.getElementById("conteoProducto").value,p=peluches.find(x=>x.id===id),ubic=document.getElementById("conteoUbicacion").value,contado=Number(document.getElementById("conteoCantidad").value);if(!p||!Number.isInteger(contado)||contado<0)return;const sistema=ubic==="local"?obtenerCantidadLocal(p):obtenerCantidadBodega(p),dif=contado-sistema;
+  try{await addDoc(collection(db,"conteosFisicos"),{productoId:id,nombre:p.nombre||"",codigo:p.codigo||"",ubicacion:ubic,cantidadSistema:sistema,cantidadContada:contado,diferencia:dif,fecha:new Date().toISOString()});document.getElementById("resultadoConteo").textContent=`Conteo guardado. Sistema: ${sistema}; contado: ${contado}; diferencia: ${dif>0?"+":""}${dif}. Las existencias no se modificaron.`;}catch(err){document.getElementById("resultadoConteo").textContent="No se pudo guardar el conteo. Revisa la conexión.";}
+ }
+ if(e.target.id==="formSolicitudBodega"){
+  e.preventDefault();const p=peluches.find(x=>x.id===document.getElementById("solProducto").value),cantidad=Number(document.getElementById("solCantidad").value),nota=document.getElementById("solNota").value.trim();if(!p||!Number.isInteger(cantidad)||cantidad<1)return;
+  try{await addDoc(collection(db,"solicitudesBodega"),{productoId:p.id,nombre:p.nombre||"",codigo:p.codigo||"",cantidad,nota,estado:"Pendiente",fecha:new Date().toISOString()});e.target.reset();await cargarSolicitudesBodega();}catch(err){alert("No se pudo guardar la solicitud. Revisa la conexión con Firebase.");}
+ }
+ if(e.target.id==="formCategoria"){
+  e.preventDefault();const id=document.getElementById("catProducto").value,p=peluches.find(x=>x.id===id);if(!p)return;const datos={categoria:document.getElementById("catNombre").value.trim(),coleccion:document.getElementById("catColeccion").value.trim(),varianteTamano:document.getElementById("catTamano").value.trim(),color:document.getElementById("catColor").value.trim()};try{await updateDoc(doc(db,"peluches",id),datos);Object.assign(p,datos);document.getElementById("clasificacionActual").textContent="Clasificación guardada correctamente.";}catch(err){document.getElementById("clasificacionActual").textContent="No se pudo guardar. Revisa la conexión con Firebase.";}
+ }
+});
+document.addEventListener("input",e=>{if(e.target.id==="filtroCatalogo"){const q=normalizar(e.target.value);document.querySelectorAll(".catalogo-producto").forEach(el=>el.hidden=!normalizar(el.textContent).includes(q));}});
+document.addEventListener("click",e=>{if(e.target.id==="imprimirCatalogo")window.print();});
 
 // Cámara con vista visible, cambio de cámara y linterna cuando el navegador lo permite.
 async function reiniciarScanner(){
