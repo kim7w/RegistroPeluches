@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#8b5cf6">
-    <title>Registro de Peluches de Kim 💜</title>
+    <title>Registro de Peluches 💜</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261118-original02">
+    <link rel="stylesheet" href="style.css?v=20261130-renovacion01">
 </head>
 <body>
 <div class="contenedor" id="topPagina">
@@ -34,6 +34,12 @@
         <button type="button" data-menu-action="favoritos">⭐ <span>Favoritos</span><b id="menuTotalFavoritos">0</b></button>
         <button type="button" data-menu-action="ingresos">📦 <span>Historial de ingresos</span></button>
         <button type="button" data-menu-action="precios">🏷️ <span>Historial de precios</span></button>
+        <button type="button" data-menu-action="prediccion">🔮 <span>Predicción de reabastecimiento</span></button>
+        <button type="button" data-menu-action="conteo">🧮 <span>Conteo físico</span></button>
+        <button type="button" data-menu-action="solicitudes">📨 <span>Solicitudes de bodega</span></button>
+        <button type="button" data-menu-action="catalogo">🛍️ <span>Catálogo para vendedores</span></button>
+        <button type="button" data-menu-action="categorias">🗂️ <span>Categorías y variantes</span></button>
+        <button type="button" data-menu-action="duplicados">🧩 <span>Posibles duplicados</span></button>
         <button type="button" data-menu-action="resumenHoy">📅 <span>Resumen de hoy</span></button>
         <button type="button" data-menu-action="busquedas">🔎 <span>Búsquedas recientes</span></button>
         <button type="button" id="btnMenuModoRapido" data-menu-action="rapido" aria-pressed="false" onclick="alternarModoRapido()">⚡ <span>Modo trabajo rápido</span><b id="menuModoRapido">OFF</b></button>
@@ -53,7 +59,7 @@
         <button type="button" id="btnMenu" class="btn-menu" aria-label="Abrir menú" aria-expanded="false">☰</button>
         <div class="encabezado-icono">🧸</div>
         <div class="encabezado-titulo">
-            <h1>Registro de Peluches de Kim 💜</h1>
+            <h1>Registro de Peluches 💜</h1>
             <span>Control de inventario</span>
         </div>
     </header>
@@ -313,6 +319,14 @@
                 <option value="bodega">Bodega</option>
             </select>
         </label>
+        <label id="movimientoMotivoLabel" hidden>Motivo de salida
+            <select id="movimientoMotivo">
+                <option value="Venta">Venta</option>
+                <option value="Traslado">Traslado</option>
+                <option value="Producto dañado">Producto dañado</option>
+                <option value="Otro motivo">Otro motivo</option>
+            </select>
+        </label>
         <div class="movimiento-botones">
             <button type="button" id="btnConfirmarMovimiento">Confirmar</button>
             <button type="button" id="btnCancelarMovimiento" class="btn-cancelar">Cancelar</button>
@@ -336,6 +350,6 @@
 
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script type="module" src="script.js?v=20261118-original02"></script>
+<script type="module" src="script.js?v=20261130-renovacion01"></script>
 </body>
 </html>
