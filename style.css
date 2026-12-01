@@ -458,3 +458,38 @@ body.modo-trabajo-rapido #lista .botones{display:grid!important}
 @media print{body *{visibility:hidden!important}#panelExtraModal,#panelExtraModal *{visibility:visible!important}#panelExtraModal{position:absolute!important;inset:0!important;background:white!important;display:block!important}#panelExtraModal .modal-header button,.catalogo-controles{display:none!important}#panelExtraModal .modal-card{box-shadow:none!important;width:100%!important;max-width:none!important}.catalogo-grid{grid-template-columns:repeat(4,1fr)}}
 body.modo-trabajo-rapido #lista .botones .btn-editar,body.modo-trabajo-rapido #lista .botones .btn-eliminar{display:none!important}
 .catalogo-producto img{width:100%;height:125px;object-fit:contain;border-radius:9px;background:#faf7ff}.catalogo-sin-foto{height:125px;display:grid;place-items:center;background:#faf7ff;border-radius:9px;font-size:38px}
+
+
+/* DISEÑO ELEGIDO: moderno + fotográfico, fotografías protagonistas y tarjetas grandes */
+.acceso-resumen{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;outline:none}
+.acceso-resumen::after{content:"↗";margin-left:auto;color:var(--primario);font-size:18px;font-weight:900;opacity:.7}
+.acceso-resumen:hover,.acceso-resumen:focus-visible{transform:translateY(-3px);border-color:#c4a5fd;box-shadow:0 14px 32px rgba(109,40,217,.16)}
+.acceso-resumen:focus-visible{outline:3px solid rgba(139,92,246,.28);outline-offset:3px}
+.acceso-resumen small{line-height:1.35}
+@media (min-width:900px){
+  #lista{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important;align-items:start}
+  #lista .tarjeta{display:flex!important;flex-direction:column!important;border-radius:22px!important}
+  #lista .imagen-principal{height:clamp(250px,24vw,340px)!important;min-height:250px!important;margin:0!important;border-radius:0!important}
+  #lista .imagen-principal img{width:100%;height:100%;object-fit:cover}
+  #lista .info{padding:15px 16px 8px!important}
+  #lista .info h3{font-size:19px!important;min-height:0}
+  #lista .precio{font-size:21px!important}
+}
+@media (min-width:560px) and (max-width:899px){
+  #lista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+  #lista .tarjeta{display:flex!important;flex-direction:column!important}
+  #lista .imagen-principal{height:clamp(210px,32vw,280px)!important;margin:0!important}
+}
+@media (max-width:559px){
+  #lista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  #lista .tarjeta{display:flex!important;flex-direction:column!important;border-radius:16px!important}
+  #lista .imagen-principal{height:clamp(155px,43vw,205px)!important;min-height:155px!important;margin:0!important}
+  #lista .info{padding:9px 9px 6px!important}
+  #lista .info h3{font-size:14px!important;line-height:1.25;min-height:2.5em}
+  #lista .precio{font-size:17px!important}
+  .resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .estadistica{padding:11px!important;gap:8px!important}
+  .estadistica-icono{width:36px;height:36px;flex:0 0 36px}
+  .estadistica strong{font-size:20px!important}
+  .estadistica small{font-size:10px!important}
+}
