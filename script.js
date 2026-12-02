@@ -2193,28 +2193,6 @@ document
             )
     );
 
-// Los contadores del resumen son accesos directos a sus listas.
-function activarFiltroResumen(filtro) {
-    filtroActivo = filtro;
-    if (buscar) buscar.value = "";
-    document.querySelectorAll(".filtro").forEach(b => {
-        b.classList.toggle("activo", b.dataset.filtro === filtro);
-    });
-    actualizarInterfazBusqueda();
-    document.getElementById("seccionPeluches")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-document.querySelectorAll("[data-resumen-filtro]").forEach(card => {
-    const activar = () => activarFiltroResumen(card.dataset.resumenFiltro);
-    card.addEventListener("click", activar);
-    card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            activar();
-        }
-    });
-});
-
 function cambiarFotoTarjeta(
     evento,
     id,
@@ -3263,5 +3241,28 @@ buscar?.addEventListener("keydown",e=>{if(e.key==="Enter")guardarBusquedaRecient
             console.error("Error en búsqueda por foto:", error);
             estado.textContent = "No se pudo analizar esa imagen. Prueba con otra fotografía.";
         }
+    });
+})();
+
+
+// Apariencia clara/oscura: conserva la elección en este dispositivo.
+(function iniciarTema() {
+    const boton = document.getElementById("btnTema");
+    if (!boton) return;
+    let oscuro = false;
+    try { oscuro = localStorage.getItem("registroPeluchesTema") === "oscuro"; } catch (_) {}
+    const aplicar = () => {
+        document.body.classList.toggle("tema-oscuro", oscuro);
+        boton.setAttribute("aria-pressed", String(oscuro));
+        boton.setAttribute("aria-label", oscuro ? "Activar modo claro" : "Activar modo oscuro");
+        boton.innerHTML = oscuro ? '☀️ <span>Modo claro</span>' : '🌙 <span>Modo oscuro</span>';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", oscuro ? "#211a2b" : "#b56acb");
+    };
+    aplicar();
+    boton.addEventListener("click", () => {
+        oscuro = !oscuro;
+        try { localStorage.setItem("registroPeluchesTema", oscuro ? "oscuro" : "claro"); } catch (_) {}
+        aplicar();
     });
 })();
