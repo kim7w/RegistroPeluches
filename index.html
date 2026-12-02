@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261130-renovacion01">
+    <link rel="stylesheet" href="style.css?v=20261201-diseno02">
 </head>
 <body>
 <div class="contenedor" id="topPagina">
@@ -62,28 +62,29 @@
             <h1>Registro de Peluches 💜</h1>
             <span>Control de inventario</span>
         </div>
+        <button type="button" id="btnTema" class="btn-tema" aria-label="Activar modo oscuro" aria-pressed="false" title="Cambiar apariencia">🌙 <span>Modo oscuro</span></button>
     </header>
 
     <section class="resumen" id="seccionResumen" aria-label="Resumen del inventario">
-        <div class="estadistica acceso-resumen" data-resumen-filtro="todos" role="button" tabindex="0" aria-label="Ver todos los peluches">
+        <div class="estadistica">
             <span class="estadistica-icono">🧸</span>
-            <div><strong id="totalPeluche">0</strong><small>Total de peluches · Ver inventario</small></div>
+            <div><strong id="totalPeluche">0</strong><small>Peluches</small></div>
         </div>
         <div class="estadistica">
             <span class="estadistica-icono">📦</span>
             <div><strong id="totalUnidades">0</strong><small>Unidades</small></div>
         </div>
-        <div class="estadistica acceso-resumen disponible" data-resumen-filtro="disponible" role="button" tabindex="0" aria-label="Ver peluches disponibles">
+        <div class="estadistica">
             <span class="estadistica-icono">✨</span>
-            <div><strong id="totalDisponibles">0</strong><small>Disponibles · Ver lista</small></div>
+            <div><strong id="totalDisponibles">0</strong><small>Disponibles</small></div>
         </div>
-        <div class="estadistica acceso-resumen agotada" data-resumen-filtro="agotado" role="button" tabindex="0" aria-label="Ver peluches agotados">
+        <div class="estadistica">
             <span class="estadistica-icono">🏷️</span>
-            <div><strong id="totalAgotados">0</strong><small>Agotados · Ver lista</small></div>
+            <div><strong id="totalAgotados">0</strong><small>Agotados</small></div>
         </div>
-        <div class="estadistica alerta acceso-resumen" id="tarjetaBajo" data-resumen-filtro="bajo" role="button" tabindex="0" aria-label="Ver peluches con inventario bajo">
+        <div class="estadistica alerta" id="tarjetaBajo">
             <span class="estadistica-icono">⚠️</span>
-            <div><strong id="totalBajo">0</strong><small>Inventario bajo · Ver lista</small></div>
+            <div><strong id="totalBajo">0</strong><small>Inventario bajo</small></div>
         </div>
     </section>
 
@@ -350,6 +351,6 @@
 
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script type="module" src="script.js?v=20261130-renovacion01"></script>
+<script type="module" src="script.js?v=20261201-diseno02"></script>
 </body>
 </html>
