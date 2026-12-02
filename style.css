@@ -460,36 +460,59 @@ body.modo-trabajo-rapido #lista .botones .btn-editar,body.modo-trabajo-rapido #l
 .catalogo-producto img{width:100%;height:125px;object-fit:contain;border-radius:9px;background:#faf7ff}.catalogo-sin-foto{height:125px;display:grid;place-items:center;background:#faf7ff;border-radius:9px;font-size:38px}
 
 
-/* DISEÑO ELEGIDO: moderno + fotográfico, fotografías protagonistas y tarjetas grandes */
-.acceso-resumen{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;outline:none}
-.acceso-resumen::after{content:"↗";margin-left:auto;color:var(--primario);font-size:18px;font-weight:900;opacity:.7}
-.acceso-resumen:hover,.acceso-resumen:focus-visible{transform:translateY(-3px);border-color:#c4a5fd;box-shadow:0 14px 32px rgba(109,40,217,.16)}
-.acceso-resumen:focus-visible{outline:3px solid rgba(139,92,246,.28);outline-offset:3px}
-.acceso-resumen small{line-height:1.35}
-@media (min-width:900px){
-  #lista{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important;align-items:start}
-  #lista .tarjeta{display:flex!important;flex-direction:column!important;border-radius:22px!important}
-  #lista .imagen-principal{height:clamp(250px,24vw,340px)!important;min-height:250px!important;margin:0!important;border-radius:0!important}
-  #lista .imagen-principal img{width:100%;height:100%;object-fit:cover}
-  #lista .info{padding:15px 16px 8px!important}
-  #lista .info h3{font-size:19px!important;min-height:0}
-  #lista .precio{font-size:21px!important}
+/* ===== Renovación visual: fotografías protagonistas + modo oscuro real ===== */
+.encabezado{position:relative;gap:16px}
+.btn-tema{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid rgba(255,255,255,.42);border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-weight:900;white-space:nowrap;backdrop-filter:blur(8px)}
+.btn-tema:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+#lista{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+#lista .tarjeta{border-radius:22px!important;box-shadow:0 10px 28px rgba(83,48,105,.10)!important;transition:transform .2s ease,box-shadow .2s ease}
+#lista .tarjeta:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(83,48,105,.16)!important}
+#lista .imagen-principal{height:clamp(230px,25vw,310px)!important;min-height:230px!important;background:linear-gradient(145deg,#fff0f7,#f0e9ff)!important;overflow:hidden}
+#lista .imagen-principal img{width:100%!important;height:100%!important;min-height:0!important;object-fit:contain!important;padding:8px!important;transition:transform .28s ease}
+#lista .tarjeta:hover .imagen-principal img{transform:scale(1.045)}
+#lista .info{padding:14px 15px 7px!important}
+#lista .info h3{font-size:clamp(16px,1.45vw,21px)!important;min-height:2.35em}
+#lista .precio{font-size:23px!important}
+@media(max-width:700px){
+ .encabezado{flex-wrap:wrap;gap:9px;padding:15px 12px}
+ .encabezado-titulo{flex:1;min-width:0}
+ .btn-tema{margin-left:auto;min-height:38px;padding:7px 10px;font-size:12px}
+ .btn-tema span{display:inline}
+ #lista{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #lista .tarjeta{border-radius:16px!important}
+ #lista .imagen-principal{height:clamp(175px,43vw,225px)!important;min-height:175px!important}
+ #lista .imagen-principal img{padding:5px!important}
+ #lista .info{padding:8px 9px 4px!important}
+ #lista .info h3{font-size:14px!important;min-height:2.35em}
+ #lista .precio{font-size:18px!important}
+ #lista .datos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #lista .botones{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
-@media (min-width:560px) and (max-width:899px){
-  #lista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-  #lista .tarjeta{display:flex!important;flex-direction:column!important}
-  #lista .imagen-principal{height:clamp(210px,32vw,280px)!important;margin:0!important}
-}
-@media (max-width:559px){
-  #lista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-  #lista .tarjeta{display:flex!important;flex-direction:column!important;border-radius:16px!important}
-  #lista .imagen-principal{height:clamp(155px,43vw,205px)!important;min-height:155px!important;margin:0!important}
-  #lista .info{padding:9px 9px 6px!important}
-  #lista .info h3{font-size:14px!important;line-height:1.25;min-height:2.5em}
-  #lista .precio{font-size:17px!important}
-  .resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-  .estadistica{padding:11px!important;gap:8px!important}
-  .estadistica-icono{width:36px;height:36px;flex:0 0 36px}
-  .estadistica strong{font-size:20px!important}
-  .estadistica small{font-size:10px!important}
-}
+@media(max-width:360px){.btn-tema span{display:none}#lista .imagen-principal{height:170px!important;min-height:170px!important}}
+
+/* Paleta oscura aplicada a catálogo, formularios, navegación y ventanas */
+body.tema-oscuro{--fondo:#211a2b;--texto:#f5effa;--muted:#c0b3ca;--borde:#493b55;--blanco:#30263a;--sombra:0 12px 35px rgba(0,0,0,.28);background:radial-gradient(circle at 5% 5%,rgba(190,112,203,.13),transparent 28%),radial-gradient(circle at 95% 10%,rgba(232,162,196,.10),transparent 27%),linear-gradient(135deg,#191520 0%,#241c2c 100%);color:var(--texto)}
+body.tema-oscuro .encabezado{background:linear-gradient(120deg,#57347c 0%,#74458c 52%,#965878 100%)}
+body.tema-oscuro .estadistica,body.tema-oscuro .panel-busqueda,body.tema-oscuro .formulario-panel,body.tema-oscuro .tarjeta,body.tema-oscuro .seleccion-toolbar,body.tema-oscuro .ingreso-resumen,body.tema-oscuro .extra-item,body.tema-oscuro .modal-card{background:#30263a!important;border-color:#493b55!important;color:#f5effa}
+body.tema-oscuro .estadistica small,body.tema-oscuro .dato small,body.tema-oscuro .extra-item small,body.tema-oscuro .modal-card p,body.tema-oscuro .formulario-panel small{color:#c0b3ca!important}
+body.tema-oscuro .estadistica-icono,body.tema-oscuro .dato,body.tema-oscuro .detalle-dato,body.tema-oscuro .cantidad-actual,body.tema-oscuro .extra-stat,body.tema-oscuro .precio-item{background:#40334d!important;color:#f5effa!important}
+body.tema-oscuro input,body.tema-oscuro textarea,body.tema-oscuro select{background:#241d2c!important;color:#fff!important;border-color:#5a4967!important}
+body.tema-oscuro input::placeholder,body.tema-oscuro textarea::placeholder{color:#b7a9c1!important}
+body.tema-oscuro .accion-secundaria,body.tema-oscuro .seleccion-entrada button,body.tema-oscuro .seleccion-toolbar button,body.tema-oscuro .favorito-btn{background:#40334d!important;color:#f5eaff!important;border-color:#665278!important}
+body.tema-oscuro .menu-lateral{background:#261f30!important;color:#f5effa!important;border-color:#493b55!important}
+body.tema-oscuro .menu-cabecera,body.tema-oscuro .menu-resumen{border-color:#493b55!important}
+body.tema-oscuro .menu-nav button{color:#f5effa!important}
+body.tema-oscuro .menu-nav button:hover,body.tema-oscuro .menu-nav button:focus{background:#40334d!important}
+body.tema-oscuro .menu-pie{color:#c0b3ca!important}
+body.tema-oscuro .imagen-principal,body.tema-oscuro .detalle-imagen,body.tema-oscuro .miniaturas img{background:#40334d!important}
+body.tema-oscuro .detalle-dato,body.tema-oscuro .catalogo-producto{background:#30263a!important;border-color:#493b55!important;color:#f5effa!important}
+body.tema-oscuro .catalogo-producto img,body.tema-oscuro .catalogo-sin-foto{background:#40334d!important}
+body.tema-oscuro .filtro{background:#342a40!important;color:#e9dff1!important;border-color:#574665!important}
+body.tema-oscuro .filtro.activo{background:#76508d!important;color:#fff!important}
+body.tema-oscuro .modal{background:rgba(8,5,12,.78)!important}
+body.tema-oscuro .modal-close,body.tema-oscuro .cerrar-visor{background:#493b55!important;color:#fff!important}
+body.tema-oscuro .visor{background:rgba(8,5,12,.96)!important}
+body.tema-oscuro .ingreso-detalle{border-color:#574665!important;color:#d8cbe1!important}
+body.tema-oscuro .foto-busqueda-resultado{background:#30263a!important;color:#f5effa!important;border-color:#574665!important}
+body.tema-oscuro .btn-tema{background:rgba(255,255,255,.2)}
+body.tema-oscuro .botones button{filter:brightness(.92)}
